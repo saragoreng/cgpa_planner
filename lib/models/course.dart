@@ -53,3 +53,7 @@ class Course {
         semester: j['semester'],
       );
 }
+
+/// Credit hours for display: 3.0 -> '3', 0.5 -> '0.5'.
+String formatCh(double ch) =>
+    ch == ch.roundToDouble() ? ch.toInt().toString() : ch.toString();
