@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../data/sample_courses.dart';
 import '../models/course.dart';
 import '../services/gpa.dart';
+import '../services/course_storage.dart';
 import 'course_detail_screen.dart';
 import 'course_form_screen.dart';
 
@@ -16,20 +18,50 @@ class CoursesScreen extends StatefulWidget {
 
 class _CoursesScreenState extends State<CoursesScreen> {
   // ---------- State (Sara) ----------
-  // The one list the whole app works on. Starts as a copy of the sample data;
-  // step 5 will load it from storage instead.
-  final List<Course> _courses = List.of(sampleCourses);
+  final _storage = CourseStorage();
 
-  void _add(Course course) => setState(() => _courses.add(course));
+  // The one list the whole app works on.
+  final List<Course> _courses = [];
+  bool _loading = true; // true until the saved list has been read
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  // Load once when the screen starts. First launch (nothing saved yet)
+  // falls back to the sample courses.
+  Future<void> _load() async {
+    final saved = await _storage.load();
+    if (!mounted) return; // screen was closed while we were loading
+    setState(() {
+      _courses
+        ..clear()
+        ..addAll(saved ?? sampleCourses);
+      _loading = false;
+    });
+  }
+
+  // Every change: update the list, redraw, then save.
+  Future<void> _add(Course course) async {
+    setState(() => _courses.add(course));
+    await _storage.save(_courses);
+  }
 
   // Find by id (not by position), so it still works when the list is filtered.
-  void _update(Course course) => setState(() {
-        final i = _courses.indexWhere((c) => c.id == course.id);
-        if (i != -1) _courses[i] = course;
-      });
+  Future<void> _update(Course course) async {
+    setState(() {
+      final i = _courses.indexWhere((c) => c.id == course.id);
+      if (i != -1) _courses[i] = course;
+    });
+    await _storage.save(_courses);
+  }
 
-  void _delete(String id) =>
-      setState(() => _courses.removeWhere((c) => c.id == id));
+  Future<void> _delete(String id) async {
+    setState(() => _courses.removeWhere((c) => c.id == id));
+    await _storage.save(_courses);
+  }
 
   // ---------- Navigation ----------
   Future<void> _openAddForm() async {
@@ -38,7 +70,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
       context,
       MaterialPageRoute(builder: (_) => const CourseFormScreen()),
     );
-    if (course != null) _add(course);
+    if (course != null) await _add(course);
   }
 
   void _openDetail(Course course) {
@@ -61,31 +93,35 @@ class _CoursesScreenState extends State<CoursesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('My Courses')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              'GPA ${gpaOf(_courses).toStringAsFixed(2)} · '
-              '${formatCh(totalCredits(_courses))} credit hours',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          Expanded(
-            child: ListView(
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
               children: [
-                for (final c in _courses)
-                  ListTile(
-                    title: Text(c.name),
-                    subtitle: Text('${c.code} · ${formatCh(c.creditHours)} CH'),
-                    trailing: Text(c.grade),
-                    onTap: () => _openDetail(c),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'GPA ${gpaOf(_courses).toStringAsFixed(2)} · '
+                    '${formatCh(totalCredits(_courses))} credit hours',
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
+                ),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      for (final c in _courses)
+                        ListTile(
+                          title: Text(c.name),
+                          subtitle: Text(
+                            '${c.code} · ${formatCh(c.creditHours)} CH',
+                          ),
+                          trailing: Text(c.grade),
+                          onTap: () => _openDetail(c),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ),
-        ],
-      ),
       floatingActionButton: FloatingActionButton(
         onPressed: _openAddForm,
         child: const Icon(Icons.add),

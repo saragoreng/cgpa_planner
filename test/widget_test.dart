@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cgpa_planner/main.dart';
 
 void main() {
-  testWidgets('app starts on the course list with the sample GPA',
-      (tester) async {
+  testWidgets('first launch shows the sample courses and GPA', (tester) async {
+    SharedPreferences.setMockInitialValues({}); // empty storage = first launch
     await tester.pumpWidget(const CgpaPlannerApp());
+    await tester.pumpAndSettle(); // wait for the async load to finish
     expect(find.text('My Courses'), findsOneWidget);
-    expect(find.text('GPA 3.53 · 15 credit hours'), findsOneWidget);
+    expect(find.text('GPA 3.89 · 18.5 credit hours'), findsOneWidget);
   });
 }

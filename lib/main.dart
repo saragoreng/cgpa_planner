@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'shell_screen.dart';
 
 void main() => runApp(const CgpaPlannerApp());
@@ -10,7 +11,9 @@ class CgpaPlannerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'CGPA Planner',
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo)),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+      ),
       home: const ShellScreen(),
     );
   }

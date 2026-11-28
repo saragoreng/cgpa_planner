@@ -29,7 +29,9 @@ double gpaOf(List<Course> courses) {
   final credits = totalCredits(courses);
   if (credits == 0) return 0.0;
   final points = courses.fold(
-      0.0, (sum, c) => sum + (gradePoints[c.grade] ?? 0.0) * c.creditHours);
+    0.0,
+    (sum, c) => sum + (gradePoints[c.grade] ?? 0.0) * c.creditHours,
+  );
   return points / credits;
 }
 

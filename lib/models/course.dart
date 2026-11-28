@@ -23,35 +23,34 @@ class Course {
     double? creditHours,
     String? grade,
     String? semester,
-  }) =>
-      Course(
-        id: id, // the id never changes
-        code: code ?? this.code,
-        name: name ?? this.name,
-        creditHours: creditHours ?? this.creditHours,
-        grade: grade ?? this.grade,
-        semester: semester ?? this.semester,
-      );
+  }) => Course(
+    id: id, // the id never changes
+    code: code ?? this.code,
+    name: name ?? this.name,
+    creditHours: creditHours ?? this.creditHours,
+    grade: grade ?? this.grade,
+    semester: semester ?? this.semester,
+  );
 
   /// Object -> Map, so it can be turned into JSON text and saved.
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'code': code,
-        'name': name,
-        'creditHours': creditHours,
-        'grade': grade,
-        'semester': semester,
-      };
+    'id': id,
+    'code': code,
+    'name': name,
+    'creditHours': creditHours,
+    'grade': grade,
+    'semester': semester,
+  };
 
   /// Map (decoded from saved JSON text) -> Object.
   factory Course.fromJson(Map<String, dynamic> j) => Course(
-        id: j['id'],
-        code: j['code'],
-        name: j['name'],
-        creditHours: (j['creditHours'] as num).toDouble(),
-        grade: j['grade'],
-        semester: j['semester'],
-      );
+    id: j['id'],
+    code: j['code'],
+    name: j['name'],
+    creditHours: (j['creditHours'] as num).toDouble(),
+    grade: j['grade'],
+    semester: j['semester'],
+  );
 }
 
 /// Credit hours for display: 3.0 -> '3', 0.5 -> '0.5'.
