@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/sample_courses.dart';
 import '../models/course.dart';
-import '../services/gpa.dart';
+import '../widgets/stats_card.dart';
 import '../services/course_storage.dart';
 import 'course_detail_screen.dart';
 import 'course_form_screen.dart';
@@ -91,35 +91,42 @@ class _CoursesScreenState extends State<CoursesScreen> {
   // search field, semester groups, CourseTile + GradeChip, empty state.
   @override
   Widget build(BuildContext context) {
+    final semesters = _courses
+        .map((course) => course.semester)
+        .toSet()
+        .toList()
+      ..sort();
+
     return Scaffold(
-      appBar: AppBar(title: const Text('My Courses')),
+      appBar: AppBar(
+        title: const Text('My Courses'),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
+          : ListView(
+              padding: const EdgeInsets.all(16),
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    'GPA ${gpaOf(_courses).toStringAsFixed(2)} · '
-                    '${formatCh(totalCredits(_courses))} credit hours',
-                    style: Theme.of(context).textTheme.titleMedium,
+                for (final semester in semesters) ...[
+                  StatsCard(
+                    semester: semester,
+                    courses: _courses
+                        .where((course) => course.semester == semester)
+                        .toList(),
                   ),
-                ),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      for (final c in _courses)
-                        ListTile(
-                          title: Text(c.name),
-                          subtitle: Text(
-                            '${c.code} · ${formatCh(c.creditHours)} CH',
-                          ),
-                          trailing: Text(c.grade),
-                          onTap: () => _openDetail(c),
-                        ),
-                    ],
-                  ),
-                ),
+                  for (final course in _courses.where(
+                    (course) => course.semester == semester,
+                  ))
+                    ListTile(
+                      title: Text(course.name),
+                      subtitle: Text(
+                        '${course.code} · '
+                        '${formatCh(course.creditHours)} CH',
+                      ),
+                      trailing: Text(course.grade),
+                      onTap: () => _openDetail(course),
+                    ),
+                  const SizedBox(height: 20),
+                ],
               ],
             ),
       floatingActionButton: FloatingActionButton(
