@@ -4,6 +4,7 @@ import '../data/sample_courses.dart';
 import '../models/course.dart';
 import '../services/gpa.dart';
 import '../services/course_storage.dart';
+import '../widgets/course_tile.dart';
 import 'course_detail_screen.dart';
 import 'course_form_screen.dart';
 
@@ -87,8 +88,59 @@ class _CoursesScreenState extends State<CoursesScreen> {
   }
 
   // ---------- UI (Member 2) ----------
-  // Placeholder for Milestone 1. Member 2 replaces this with: stats card,
-  // search field, semester groups, CourseTile + GradeChip, empty state.
+  // List screen UI: search, semester groups, CourseTile, empty state
+  String _query = '';
+
+  List<Course> get _visible {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return _courses;
+    return _courses
+        .where((c) =>
+            c.code.toLowerCase().contains(q) ||
+            c.name.toLowerCase().contains(q))
+        .toList();
+  }
+
+    Map<String, List<Course>> get _bySemester {
+    final groups = <String, List<Course>>{};
+    for (final c in _visible) {
+      groups.putIfAbsent(c.semester, () => []).add(c);
+    }
+    return groups;
+  }
+
+    Widget _buildEmpty() {
+    final searching = _query.trim().isNotEmpty;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              searching ? Icons.search_off : Icons.school_outlined,
+              size: 64,
+              color: Colors.grey,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              searching ? 'No matching courses' : 'No courses yet',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              searching
+                  ? 'Try a different code or name.'
+                  : 'Tap + to add your first course.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -97,6 +149,17 @@ class _CoursesScreenState extends State<CoursesScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
+                 Padding(                                   // ← new: search box
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: TextField(
+                        decoration: const InputDecoration(
+                          hintText: 'Search code or name',
+                          prefixIcon: Icon(Icons.search),
+                          border: OutlineInputBorder(),
+                        ),
+                        onChanged: (v) => setState(() => _query = v),
+                      ),
+                 ),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
@@ -106,17 +169,24 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   ),
                 ),
                 Expanded(
-                  child: ListView(
+                    child: _visible.isEmpty ? _buildEmpty() : ListView(
                     children: [
-                      for (final c in _courses)
-                        ListTile(
-                          title: Text(c.name),
-                          subtitle: Text(
-                            '${c.code} · ${formatCh(c.creditHours)} CH',
-                          ),
-                          trailing: Text(c.grade),
-                          onTap: () => _openDetail(c),
-                        ),
+              for (final entry in _bySemester.entries) ...[
+                Padding(
+                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                   child: Text(
+                     'Semester ${entry.key} · GPA '
+                     '${semesterGpa(_courses, entry.key).toStringAsFixed(2)}',
+                     style: Theme.of(context).textTheme.titleSmall,
+                  ),
+            ),
+            for (final c in entry.value)
+              CourseTile(
+                 key: ValueKey(c.id),
+                 course: c,
+                 onTap: () => _openDetail(c),
+              ),
+],
                     ],
                   ),
                 ),
