@@ -4,6 +4,7 @@ import '../data/sample_courses.dart';
 import '../models/course.dart';
 import '../services/gpa.dart';
 import '../services/course_storage.dart';
+import '../widgets/grade_chip.dart';
 import 'course_detail_screen.dart';
 import 'course_form_screen.dart';
 
@@ -114,7 +115,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                           subtitle: Text(
                             '${c.code} · ${formatCh(c.creditHours)} CH',
                           ),
-                          trailing: Text(c.grade),
+                          trailing: GradeChip(grade: c.grade),
                           onTap: () => _openDetail(c),
                         ),
                     ],
