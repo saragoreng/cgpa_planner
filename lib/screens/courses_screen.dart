@@ -110,6 +110,38 @@ class _CoursesScreenState extends State<CoursesScreen> {
     return groups;
   }
 
+    Widget _buildEmpty() {
+    final searching = _query.trim().isNotEmpty;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              searching ? Icons.search_off : Icons.school_outlined,
+              size: 64,
+              color: Colors.grey,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              searching ? 'No matching courses' : 'No courses yet',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              searching
+                  ? 'Try a different code or name.'
+                  : 'Tap + to add your first course.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -138,7 +170,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   ),
                 ),
                 Expanded(
-                  child: ListView(
+                    child: _visible.isEmpty ? _buildEmpty() : ListView(
                     children: [
               for (final entry in _bySemester.entries) ...[
                 Padding(
