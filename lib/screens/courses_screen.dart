@@ -4,7 +4,7 @@ import '../data/sample_courses.dart';
 import '../models/course.dart';
 import '../services/gpa.dart';
 import '../services/course_storage.dart';
-import '../widgets/grade_chip.dart';
+import '../widgets/course_tile.dart';
 import 'course_detail_screen.dart';
 import 'course_form_screen.dart';
 
@@ -110,14 +110,11 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   child: ListView(
                     children: [
                       for (final c in _courses)
-                        ListTile(
-                          title: Text(c.name),
-                          subtitle: Text(
-                            '${c.code} · ${formatCh(c.creditHours)} CH',
-                          ),
-                          trailing: GradeChip(grade: c.grade),
-                          onTap: () => _openDetail(c),
-                        ),
+                         CourseTile(
+                           key: ValueKey(c.id),
+                           course: c,
+                           onTap: () => _openDetail(c),
+                     ),
                     ],
                   ),
                 ),
