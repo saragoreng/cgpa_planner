@@ -88,8 +88,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
   }
 
   // ---------- UI (Member 2) ----------
-  // Placeholder for Milestone 1. Member 2 replaces this with: stats card,
-  // search field, semester groups, CourseTile + GradeChip, empty state.
+  // List screen UI: search, semester groups, CourseTile, empty state
   String _query = '';
 
   List<Course> get _visible {
