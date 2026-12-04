@@ -90,6 +90,18 @@ class _CoursesScreenState extends State<CoursesScreen> {
   // ---------- UI (Member 2) ----------
   // Placeholder for Milestone 1. Member 2 replaces this with: stats card,
   // search field, semester groups, CourseTile + GradeChip, empty state.
+  String _query = '';
+
+  List<Course> get _visible {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return _courses;
+    return _courses
+        .where((c) =>
+            c.code.toLowerCase().contains(q) ||
+            c.name.toLowerCase().contains(q))
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -98,6 +110,17 @@ class _CoursesScreenState extends State<CoursesScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
+                 Padding(                                   // ← new: search box
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: TextField(
+                        decoration: const InputDecoration(
+                          hintText: 'Search code or name',
+                          prefixIcon: Icon(Icons.search),
+                          border: OutlineInputBorder(),
+                        ),
+                        onChanged: (v) => setState(() => _query = v),
+                      ),
+                 ),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
@@ -109,7 +132,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                 Expanded(
                   child: ListView(
                     children: [
-                      for (final c in _courses)
+                      for (final c in _visible)
                          CourseTile(
                            key: ValueKey(c.id),
                            course: c,
