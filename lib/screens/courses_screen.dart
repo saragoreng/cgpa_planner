@@ -102,6 +102,14 @@ class _CoursesScreenState extends State<CoursesScreen> {
         .toList();
   }
 
+    Map<String, List<Course>> get _bySemester {
+    final groups = <String, List<Course>>{};
+    for (final c in _visible) {
+      groups.putIfAbsent(c.semester, () => []).add(c);
+    }
+    return groups;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -132,12 +140,22 @@ class _CoursesScreenState extends State<CoursesScreen> {
                 Expanded(
                   child: ListView(
                     children: [
-                      for (final c in _visible)
-                         CourseTile(
-                           key: ValueKey(c.id),
-                           course: c,
-                           onTap: () => _openDetail(c),
-                     ),
+              for (final entry in _bySemester.entries) ...[
+                Padding(
+                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                   child: Text(
+                     'Semester ${entry.key} · GPA '
+                     '${semesterGpa(_courses, entry.key).toStringAsFixed(2)}',
+                     style: Theme.of(context).textTheme.titleSmall,
+                  ),
+            ),
+            for (final c in entry.value)
+              CourseTile(
+                 key: ValueKey(c.id),
+                 course: c,
+                 onTap: () => _openDetail(c),
+              ),
+],
                     ],
                   ),
                 ),
