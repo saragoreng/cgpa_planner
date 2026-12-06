@@ -10,6 +10,7 @@ import 'course_form_screen.dart';
 
 /// List screen.
 /// State + add/update/delete: Sara. UI in build(): Member 2.
+/// Swipe to delete + Undo (E4): Member 3.
 class CoursesScreen extends StatefulWidget {
   const CoursesScreen({super.key});
 
@@ -64,6 +65,22 @@ class _CoursesScreenState extends State<CoursesScreen> {
     await _storage.save(_courses);
   }
 
+  // E4: delete with Undo (used by swipe-to-delete)
+  void _deleteWithUndo(Course c) {
+    _delete(c.id);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('${c.code} deleted'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => _add(c),
+        ),
+      ),
+    );
+  }
+
   // ---------- Navigation ----------
   Future<void> _openAddForm() async {
     // The form returns the new Course with Navigator.pop, or null if cancelled.
@@ -101,7 +118,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
         .toList();
   }
 
-    Map<String, List<Course>> get _bySemester {
+  Map<String, List<Course>> get _bySemester {
     final groups = <String, List<Course>>{};
     for (final c in _visible) {
       groups.putIfAbsent(c.semester, () => []).add(c);
@@ -109,7 +126,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
     return groups;
   }
 
-    Widget _buildEmpty() {
+  Widget _buildEmpty() {
     final searching = _query.trim().isNotEmpty;
     return Center(
       child: Padding(
@@ -149,17 +166,17 @@ class _CoursesScreenState extends State<CoursesScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                 Padding(                                   // ← new: search box
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: TextField(
-                        decoration: const InputDecoration(
-                          hintText: 'Search code or name',
-                          prefixIcon: Icon(Icons.search),
-                          border: OutlineInputBorder(),
-                        ),
-                        onChanged: (v) => setState(() => _query = v),
-                      ),
-                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: TextField(
+                    decoration: const InputDecoration(
+                      hintText: 'Search code or name',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (v) => setState(() => _query = v),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
@@ -169,26 +186,46 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   ),
                 ),
                 Expanded(
-                    child: _visible.isEmpty ? _buildEmpty() : ListView(
-                    children: [
-              for (final entry in _bySemester.entries) ...[
-                Padding(
-                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                   child: Text(
-                     'Semester ${entry.key} · GPA '
-                     '${semesterGpa(_courses, entry.key).toStringAsFixed(2)}',
-                     style: Theme.of(context).textTheme.titleSmall,
-                  ),
-            ),
-            for (final c in entry.value)
-              CourseTile(
-                 key: ValueKey(c.id),
-                 course: c,
-                 onTap: () => _openDetail(c),
-              ),
-],
-                    ],
-                  ),
+                  child: _visible.isEmpty
+                      ? _buildEmpty()
+                      : ListView(
+                          children: [
+                            for (final entry in _bySemester.entries) ...[
+                              Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                                child: Text(
+                                  'Semester ${entry.key} · GPA '
+                                  '${semesterGpa(_courses, entry.key).toStringAsFixed(2)}',
+                                  style:
+                                      Theme.of(context).textTheme.titleSmall,
+                                ),
+                              ),
+                              for (final c in entry.value)
+                                Dismissible(
+                                  key: ValueKey(c.id),
+                                  direction: DismissDirection.endToStart,
+                                  background: Container(
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.red,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    alignment: Alignment.centerRight,
+                                    padding: const EdgeInsets.only(right: 20),
+                                    child: const Icon(Icons.delete,
+                                        color: Colors.white),
+                                  ),
+                                  onDismissed: (_) => _deleteWithUndo(c),
+                                  child: CourseTile(
+                                    course: c,
+                                    onTap: () => _openDetail(c),
+                                  ),
+                                ),
+                            ],
+                          ],
+                        ),
                 ),
               ],
             ),
