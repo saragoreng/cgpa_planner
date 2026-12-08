@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/course.dart';
 import '../widgets/confirm_delete_dialog.dart';
+import '../widgets/grade_chip.dart';
 import 'course_form_screen.dart';
 
 /// Detail screen. Owner: Afiqah Najla
@@ -27,9 +28,7 @@ class CourseDetailScreen extends StatelessWidget {
     // Pass the selected course so the form opens with its values filled in.
     final editedCourse = await Navigator.push<Course>(
       context,
-      MaterialPageRoute(
-        builder: (_) => CourseFormScreen(course: course),
-      ),
+      MaterialPageRoute(builder: (_) => CourseFormScreen(course: course)),
     );
 
     // Going back without saving returns null.
@@ -72,22 +71,12 @@ class CourseDetailScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text(
-                        course.name,
-                        style: theme.textTheme.titleMedium,
-                      ),
+                      Text(course.name, style: theme.textTheme.titleMedium),
                     ],
                   ),
                 ),
-                const SizedBox(width:16),
-                Chip(
-                  label: Text(
-                    course.grade,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                const SizedBox(width: 16),
+                GradeChip(grade: course.grade),
               ],
             ),
             const SizedBox(height: 24),

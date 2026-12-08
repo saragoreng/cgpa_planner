@@ -9,7 +9,6 @@ import '../widgets/stats_card.dart';
 import 'course_detail_screen.dart';
 import 'course_form_screen.dart';
 
-
 /// List screen.
 /// State + add/update/delete: Sara. UI in build(): Member 2.
 /// Swipe to delete + Undo (E4): Member 3.
@@ -69,6 +68,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
 
   // E4: delete with Undo (used by swipe-to-delete)
   void _deleteWithUndo(Course c) {
+    final index = _courses.indexWhere((x) => x.id == c.id);
     _delete(c.id);
     final messenger = ScaffoldMessenger.of(context);
     messenger.clearSnackBars();
@@ -77,10 +77,22 @@ class _CoursesScreenState extends State<CoursesScreen> {
         content: Text('${c.code} deleted'),
         action: SnackBarAction(
           label: 'Undo',
-          onPressed: () => _add(c),
+          onPressed: () => _restore(index, c),
         ),
       ),
     );
+  }
+
+  // Put the course back at its old position, then save.
+  Future<void> _restore(int index, Course c) async {
+    setState(() {
+      if (index >= 0 && index <= _courses.length) {
+        _courses.insert(index, c);
+      } else {
+        _courses.add(c);
+      }
+    });
+    await _storage.save(_courses);
   }
 
   // ---------- Navigation ----------
@@ -114,9 +126,11 @@ class _CoursesScreenState extends State<CoursesScreen> {
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return _courses;
     return _courses
-        .where((c) =>
-            c.code.toLowerCase().contains(q) ||
-            c.name.toLowerCase().contains(q))
+        .where(
+          (c) =>
+              c.code.toLowerCase().contains(q) ||
+              c.name.toLowerCase().contains(q),
+        )
         .toList();
   }
 
@@ -180,10 +194,11 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: StatsCard(
-                    semester: entry.key,
-                    courses: _courses.where((c) => c.semester == entry.key).toList(),
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'GPA ${gpaOf(_courses).toStringAsFixed(2)} · '
+                    '${formatCh(totalCredits(_courses))} credit hours',
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
                 Expanded(
@@ -193,13 +208,17 @@ class _CoursesScreenState extends State<CoursesScreen> {
                           children: [
                             for (final entry in _bySemester.entries) ...[
                               Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                                child: Text(
-                                  'Semester ${entry.key} · GPA '
-                                  '${semesterGpa(_courses, entry.key).toStringAsFixed(2)}',
-                                  style:
-                                      Theme.of(context).textTheme.titleSmall,
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  8,
+                                  16,
+                                  0,
+                                ),
+                                child: StatsCard(
+                                  semester: entry.key,
+                                  courses: _courses
+                                      .where((c) => c.semester == entry.key)
+                                      .toList(),
                                 ),
                               ),
                               for (final c in entry.value)
@@ -208,15 +227,19 @@ class _CoursesScreenState extends State<CoursesScreen> {
                                   direction: DismissDirection.endToStart,
                                   background: Container(
                                     margin: const EdgeInsets.symmetric(
-                                        horizontal: 16, vertical: 4),
+                                      horizontal: 16,
+                                      vertical: 4,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.red,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     alignment: Alignment.centerRight,
                                     padding: const EdgeInsets.only(right: 20),
-                                    child: const Icon(Icons.delete,
-                                        color: Colors.white),
+                                    child: const Icon(
+                                      Icons.delete,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                   onDismissed: (_) => _deleteWithUndo(c),
                                   child: CourseTile(

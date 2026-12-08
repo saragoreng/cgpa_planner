@@ -31,10 +31,7 @@ class AboutScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Group HariMeow',
-                    textAlign: TextAlign.center,
-                  ),
+                  const Text('Group HariMeow', textAlign: TextAlign.center),
                 ],
               ),
             ),
@@ -58,7 +55,7 @@ class AboutScreen extends StatelessWidget {
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
-            ) ,
+            ),
             const SizedBox(height: 8),
             const Text(
               'CSCI 4311 Mobile Application Development\n'

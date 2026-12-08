@@ -4,7 +4,10 @@ import '../models/course.dart';
 
 /// "Delete course?" confirm dialog. Owner: Member 3.
 /// Returns true only if the user taps Delete.
-Future<bool> showDeleteConfirmDialog(BuildContext context, Course course) async {
+Future<bool> showDeleteConfirmDialog(
+  BuildContext context,
+  Course course,
+) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(

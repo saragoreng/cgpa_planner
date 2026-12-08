@@ -34,8 +34,9 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
     final c = widget.course;
     _codeCtrl = TextEditingController(text: c?.code ?? '');
     _nameCtrl = TextEditingController(text: c?.name ?? '');
-    _creditCtrl =
-        TextEditingController(text: c == null ? '' : formatCh(c.creditHours));
+    _creditCtrl = TextEditingController(
+      text: c == null ? '' : formatCh(c.creditHours),
+    );
     _semesterCtrl = TextEditingController(text: c?.semester ?? '');
     _grade = c?.grade;
   }
@@ -138,8 +139,9 @@ class _CourseFormScreenState extends State<CourseFormScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _creditCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Credit hours',
                   hintText: '3',

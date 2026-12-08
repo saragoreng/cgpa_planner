@@ -8,11 +8,7 @@ class StatsCard extends StatelessWidget {
   final String semester;
   final List<Course> courses;
 
-  const StatsCard({
-    super.key,
-    required this.semester,
-    required this.courses,
-  });
+  const StatsCard({super.key, required this.semester, required this.courses});
 
   @override
   Widget build(BuildContext context) {
