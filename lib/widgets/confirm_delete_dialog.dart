@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/course.dart';
 
-/// "Delete course?" confirm dialog. Owner: Member 3.
+/// "Delete course?" confirm dialog. Owner: Alya Balqis.
 /// Returns true only if the user taps Delete.
 Future<bool> showDeleteConfirmDialog(
   BuildContext context,

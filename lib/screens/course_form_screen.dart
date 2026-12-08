@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/course.dart';
 import '../services/gpa.dart'; // grades list
 
-/// Add/edit form. Owner: Member 3.
+/// Add/edit form. Owner: Alya Balqis.
 ///
 /// course == null  -> add mode: on Save, create a new Course with a new id.
 /// course != null  -> edit mode: fields are pre-filled, on Save use

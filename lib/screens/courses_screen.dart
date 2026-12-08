@@ -10,8 +10,8 @@ import 'course_detail_screen.dart';
 import 'course_form_screen.dart';
 
 /// List screen.
-/// State + add/update/delete: Sara. UI in build(): Member 2.
-/// Swipe to delete + Undo (E4): Member 3.
+/// State + add/update/delete: Sara Iman. UI in build(): Sara Khadeja.
+/// Swipe to delete + Undo (E4): Alya Balqis.
 class CoursesScreen extends StatefulWidget {
   const CoursesScreen({super.key});
 
@@ -20,7 +20,7 @@ class CoursesScreen extends StatefulWidget {
 }
 
 class _CoursesScreenState extends State<CoursesScreen> {
-  // ---------- State (Sara) ----------
+  // ---------- State (Sara Iman) ----------
   final _storage = CourseStorage();
 
   // The one list the whole app works on.
@@ -118,7 +118,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
     );
   }
 
-  // ---------- UI (Member 2) ----------
+  // ---------- UI (Sara Khadeja) ----------
   // List screen UI: search, semester groups, CourseTile, empty state
   String _query = '';
 

@@ -4,7 +4,7 @@ import 'screens/about_screen.dart';
 import 'screens/courses_screen.dart';
 
 /// Bottom-nav shell: Courses tab + About tab.
-/// Owner: Member 4 (navigation).
+/// Owner: Sara Iman (navigation).
 class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
 
