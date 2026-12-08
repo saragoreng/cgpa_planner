@@ -5,8 +5,10 @@ import '../models/course.dart';
 import '../services/gpa.dart';
 import '../services/course_storage.dart';
 import '../widgets/course_tile.dart';
+import '../widgets/stats_card.dart';
 import 'course_detail_screen.dart';
 import 'course_form_screen.dart';
+
 
 /// List screen.
 /// State + add/update/delete: Sara. UI in build(): Member 2.
@@ -178,11 +180,10 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    'GPA ${gpaOf(_courses).toStringAsFixed(2)} · '
-                    '${formatCh(totalCredits(_courses))} credit hours',
-                    style: Theme.of(context).textTheme.titleMedium,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: StatsCard(
+                    semester: entry.key,
+                    courses: _courses.where((c) => c.semester == entry.key).toList(),
                   ),
                 ),
                 Expanded(
