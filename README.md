@@ -37,7 +37,7 @@ On first launch the app shows eight sample courses from a real IIUM semester (2 
 
 ### Topic twist: semester GPA
 
-Each semester group on the list starts with its own GPA, and the overall GPA and total credit hours sit at the top of the list. GPA is the sum of (grade point × credit hours) divided by total credit hours, using a `Map<String, double>` lookup of the IIUM grading scale in `lib/services/gpa.dart`:
+Each semester group on the list starts with its own GPA, and the overall GPA and total credit hours sit at the top of the list. Semesters are listed in date order, oldest first, so `2 2024/2025` comes before `1 2025/2026`. GPA is the sum of (grade point × credit hours) divided by total credit hours, using a `Map<String, double>` lookup of the IIUM grading scale in `lib/services/gpa.dart`:
 
 | Grade | A | A- | B+ | B | B- | C+ | C | D | D- | E | F |
 |---|---|---|---|---|---|---|---|---|---|---|---|

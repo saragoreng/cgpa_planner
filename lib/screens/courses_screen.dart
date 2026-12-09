@@ -134,12 +134,23 @@ class _CoursesScreenState extends State<CoursesScreen> {
         .toList();
   }
 
+  // Semester groups in date order, oldest first.
   Map<String, List<Course>> get _bySemester {
     final groups = <String, List<Course>>{};
     for (final c in _visible) {
       groups.putIfAbsent(c.semester, () => []).add(c);
     }
-    return groups;
+    final semesters = groups.keys.toList()
+      ..sort((a, b) => _semesterOrder(a).compareTo(_semesterOrder(b)));
+    return {for (final s in semesters) s: groups[s]!};
+  }
+
+  // "2 2024/2025" -> 20242: the first year, then the semester number,
+  // so 2 2024/2025 comes before 1 2025/2026. Anything else sorts last.
+  int _semesterOrder(String semester) {
+    final m = RegExp(r'^([1-3]) (\d{4})/\d{4}$').firstMatch(semester.trim());
+    if (m == null) return 1 << 30;
+    return int.parse(m.group(2)!) * 10 + int.parse(m.group(1)!);
   }
 
   Widget _buildEmpty() {
@@ -205,12 +216,17 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   child: _visible.isEmpty
                       ? _buildEmpty()
                       : ListView(
+                          // room at the bottom so the + button doesn't cover
+                          // the last course
+                          padding: const EdgeInsets.only(bottom: 88),
                           children: [
                             for (final entry in _bySemester.entries) ...[
                               Padding(
+                                // extra space above each semester separates
+                                // the groups
                                 padding: const EdgeInsets.fromLTRB(
                                   16,
-                                  8,
+                                  20,
                                   16,
                                   0,
                                 ),
