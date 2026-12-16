@@ -207,7 +207,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'GPA ${gpaOf(_courses).toStringAsFixed(2)} · '
+                    'CGPA ${gpaOf(_courses).toStringAsFixed(2)} · '
                     '${formatCh(totalCredits(_courses))} credit hours',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),

@@ -8,6 +8,6 @@ void main() {
     await tester.pumpWidget(const CgpaPlannerApp());
     await tester.pumpAndSettle(); // wait for the async load to finish
     expect(find.text('My Courses'), findsOneWidget);
-    expect(find.text('GPA 3.89 · 18.5 credit hours'), findsOneWidget);
+    expect(find.text('CGPA 3.89 · 18.5 credit hours'), findsOneWidget);
   });
 }
