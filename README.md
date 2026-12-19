@@ -23,6 +23,15 @@ flutter test
 
 On first launch the app shows eight sample courses from a real IIUM semester (2 2024/2025, GPA 3.89 over 18.5 credit hours). Once you add, edit or delete anything, your own list is saved and the samples won't come back.
 
+## Demo videos (unlisted — total ~15 min)
+
+| Member | Demonstrates | Link |
+|---|---|---|
+| Sara Iman | GPA twist, bottom navigation, data survives a restart | https://youtu.be/hCIQ48lqDuo |
+| Sara Khadeja | list screen, semester groups, search as you type, empty state | https://youtu.be/arzDGVrB1-o?is=dPAWV-IFDCAX8Axb |
+| Afiqah Najla | detail screen, delete with confirm dialog, stats card, About screen | https://youtu.be/ZglrjJoN6MU?si=uwZdK574k274pVLt |
+| Alya Balqis | add form + validation, edit form, swipe to delete + Undo | https://youtu.be/tkethKVNqwE?is=A4puopXEbYrzJj3w |
+
 ## Features
 
 ### Core spec
