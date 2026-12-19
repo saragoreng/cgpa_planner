@@ -32,6 +32,11 @@ On first launch the app shows eight sample courses from a real IIUM semester (2 
 | Afiqah Najla | detail screen, delete with confirm dialog, stats card, About screen | https://youtu.be/ZglrjJoN6MU?si=uwZdK574k274pVLt |
 | Alya Balqis | add form + validation, edit form, swipe to delete + Undo | https://youtu.be/tkethKVNqwE?is=A4puopXEbYrzJj3w |
 
+### Application Overview (2-minute demo)
+
+A short demonstration of the complete CGPA Planner application, covering its main features and fnctionalities.
+https://youtube.com/shorts/S6IQhNQXIyQ
+
 ## Features
 
 ### Core spec
